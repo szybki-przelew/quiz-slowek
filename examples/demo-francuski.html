@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz ze słówek – francuski</title>
+<meta name="claude:search" content="Quiz ze słówek francusko-polskich na poziomie A1 w dwóch trybach: wybór jednej z czterech odpowiedzi albo wpisywanie słowa po francusku z przyciskami é è ç. Kolorowa karta, kropki postępu i wynik z listą słów do powtórki. Przypomina fiszki.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#14110f);--ink:light-dark(#1d1a17,#f5efe8);--soft:light-dark(#6b625a,#b9aea3);--card:light-dark(#fff,#221c18);--line:light-dark(#eadfce,#3d332c);--c1:#002395;--c2:#ed2939;--c3:#1b3a8c;--ok:#1d8a4e;--bad:#d1293d;--warn:#c98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{position:relative;background:var(--c1);color:#fff;padding:26px 16px 70px;overflow:hidden}
+header svg.tiles{position:absolute;inset:0;width:100%;height:100%;opacity:.18}
+header .in{position:relative;max-width:720px;margin:0 auto;display:flex;align-items:center;gap:16px}
+.sun{flex:none;width:64px;height:64px}
+h1{font:800 38px/1.05 Rubik,sans-serif;margin:0}
+header p{margin:4px 0 0;opacity:.92}
+.stripe{height:12px;background:var(--c2)}
+main{max-width:720px;margin:-56px auto 0;padding:0 16px 48px;position:relative}
+.modes{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgb(0 0 0/.12);margin-bottom:16px}
+.modes button{border:0;border-radius:999px;min-height:46px;font:700 15px Inter,sans-serif;background:none;color:var(--soft);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--c3);color:#fff}
+.card{background:var(--card);border-radius:26px;box-shadow:0 14px 40px rgb(0 0 0/.14);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 22px 0;font-size:14px;color:var(--soft);flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.now{background:var(--c2);transform:scale(1.25)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.warn{background:var(--warn)}
+.pts{font-weight:700;color:var(--ink)}
+.face{text-align:center;padding:26px 22px 22px}
+.dir{display:inline-block;font-size:13px;font-weight:700;color:var(--c3);background:light-dark(#e8eefb,#1c2a45);padding:4px 12px;border-radius:999px}
+.word{font:800 clamp(34px,8vw,54px)/1.08 Rubik,sans-serif;margin:14px 0 6px;overflow-wrap:anywhere}
+.flag{width:56px;height:6px;margin:0 auto;border-radius:3px;background:linear-gradient(90deg,var(--c1) 33%,var(--c2) 33% 66%,var(--c3) 66%)}
+.body{padding:4px 22px 24px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+button{font:600 17px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.opt{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:left;transition:transform .12s,border-color .12s}
+.opt b{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--bg);font:700 14px Rubik,sans-serif;color:var(--soft)}
+.opt:hover:not(:disabled){border-color:var(--c3);transform:translateY(-2px)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.ok b{background:rgb(255 255 255/.25);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}.opt.bad b{background:rgb(255 255 255/.25);color:#fff}
+.opt:disabled{cursor:default}.opt:disabled:not(.ok):not(.bad){opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+input{font:700 22px Inter,sans-serif;width:100%;min-height:60px;padding:10px 18px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+input.ok{border-color:var(--ok)}input.bad{border-color:var(--bad)}input.warn{border-color:var(--warn)}
+.keys{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.keys button{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.keys button:hover{border-color:var(--c3)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 160px}
+.go{min-height:54px;border-radius:16px;border:0;background:var(--c3);color:#fff;font-weight:700}
+.go.red{background:var(--c1)}
+.ghost{min-height:54px;border-radius:16px;border:2px solid var(--line);background:none;color:var(--soft);font-weight:700}
+.ghost:hover{border-color:var(--soft)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;font-weight:600;animation:pop .25s ease-out}
+.fb.ok{background:light-dark(#e3f4ea,#163222);color:light-dark(#11633a,#8fe0b2)}
+.fb.bad{background:light-dark(#fde6e8,#3a1a1e);color:light-dark(#a3182a,#ff9aa6)}
+.fb.warn{background:light-dark(#fff3d1,#3a2f12);color:light-dark(#8a5d00,#ffd76a)}
+.fb small{display:block;font-weight:400;margin-top:2px;opacity:.9}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.end{text-align:center;padding:30px 22px}
+.ring{width:170px;height:170px;margin:0 auto 6px;display:block}
+.end h2{font:800 28px/1.1 Rubik,sans-serif;margin:6px 0}
+.rev{text-align:left;margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.rev li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--bg)}
+.rev b{color:var(--c1)}
+.hint{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header>
+<svg class="tiles" aria-hidden="true"><defs><pattern id="az" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="2"><rect x="1" y="1" width="54" height="54"/><circle cx="28" cy="28" r="12"/><path d="M28 4v12M28 40v12M4 28h12M40 28h12"/><path d="M28 16l12 12-12 12-12-12z"/><circle cx="1" cy="1" r="8"/><circle cx="55" cy="1" r="8"/><circle cx="1" cy="55" r="8"/><circle cx="55" cy="55" r="8"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#az)"/></svg>
+<div class="in">
+<svg class="sun" viewBox="0 0 64 64" aria-hidden="true"><g fill="var(--c2)"><circle cx="32" cy="32" r="13"/><g stroke="var(--c2)" stroke-width="4" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6"/></g></g></svg>
+<div><h1 id="h1"></h1><p id="sub"></p></div></div>
+</header>
+<div class="stripe"></div>
+<main>
+<div class="modes"><button id="m-pick" aria-pressed="true"></button><button id="m-type" aria-pressed="false"></button></div>
+<div id="app" class="card"></div>
+<p class="hint" id="hint"></p>
+</main>
+<script>
+{
+/* ==== CONFIG: the only part to change ==== */
+const CFG={"title": "Allons-y ! Quiz ze słówek", "subtitle": "Francuski A1 · zestaw 3: jedzenie, miasto, zawody, ciało", "perRound": 15, "keys": ["é", "è", "ê", "à", "â", "ç", "ô", "û", "ù", "ï", "î", "ë", "œ", "'"], "articles": ["le", "la", "les", "l'", "un", "une"], "praise": ["Très bien !", "Parfait !", "Super !", "Excellent !", "Bravo !"], "ui": {"modePick": "Wybór odpowiedzi", "modeType": "Wpisywanie", "dirToNative": "Co znaczy po polsku?", "dirToTarget": "Jak to będzie po francusku?", "placeholder": "wpisz po francusku…", "check": "Sprawdź", "idk": "Nie wiem", "next": "Dalej", "seeResult": "Zobacz wynik", "remember": "Nic nie szkodzi. Zapamiętaj:", "wrong": "Niestety, nie tym razem.", "empty": "Brak odpowiedzi.", "accent": "Dobrze, ale uważaj na akcent.", "noArticle": "Prawie: zabrakło rodzajnika.", "wrongArticle": "Prawie: zły rodzajnik.", "hintPick": "Skróty: klawisze 1–4 wybierają odpowiedź", "hintType": "Pamiętaj o rodzajniku przy rzeczownikach · Enter: sprawdź", "hintNext": "Enter: dalej", "counter": "Pytanie {i}/{n}", "points": "{p} pkt", "pointsWord": "punktów", "end100": "Parfait ! Bez błędu.", "end80": "Très bien ! Świetny wynik.", "end50": "Nieźle, ale warto powtórzyć.", "end0": "Trzeba jeszcze popracować.", "repeatWrong": "Powtórz błędne słowa", "newRound": "Nowa runda"}};
+const W=[["le poulet", "kurczak"], ["le poisson", "ryba"], ["la viande", "mięso"], ["les légumes", "warzywa"], ["le fruit", "owoc"], ["le riz", "ryż"], ["les œufs", "jajka"], ["le beurre", "masło"], ["le sucre", "cukier"], ["le sel", "sól"], ["le vin", "wino"], ["le lait", "mleko"], ["le déjeuner", "obiad / lunch"], ["le serveur", "kelner"], ["le menu", "menu / zestaw dnia"], ["la ville", "miasto"], ["la place", "plac"], ["le pont", "most"], ["l'église", "kościół"], ["le musée", "muzeum"], ["la banque", "bank"], ["la poste", "poczta"], ["l'hôpital", "szpital"], ["le train", "pociąg"], ["le bus", "autobus"], ["le métro", "metro"], ["l'avion", "samolot"], ["le taxi", "taksówka"], ["le médecin", "lekarz"], ["l'avocat", "prawnik / adwokat"], ["le professeur", "nauczyciel"], ["le cuisinier", "kucharz"], ["le policier", "policjant"], ["l'étudiant", "student"], ["le bras", "ramię"], ["la jambe", "noga"], ["le dos", "plecy"], ["le ventre", "brzuch"], ["l'œil", "oko"], ["la bouche", "usta"], ["le nez", "nos"], ["les cheveux", "włosy"], ["content", "zadowolony"], ["triste", "smutny"], ["fatigué", "zmęczony"], ["malade", "chory"], ["facile", "łatwy"], ["difficile", "trudny"], ["courir", "biegać"], ["nager", "pływać"], ["marcher", "chodzić"], ["voyager", "podróżować"], ["chanter", "śpiewać"], ["danser", "tańczyć"], ["apprendre", "uczyć się"], ["comprendre", "rozumieć"], ["savoir", "wiedzieć"], ["venir", "przychodzić"]];
+/* ==== end CONFIG ==== */
+const U=CFG.ui,N=CFG.perRound||15,app=document.getElementById('app'),hint=document.getElementById('hint'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+document.getElementById('h1').textContent=CFG.title;document.getElementById('sub').textContent=CFG.subtitle;
+document.getElementById('m-pick').textContent=U.modePick;document.getElementById('m-type').textContent=U.modeType;
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ap=t=>t.replace(/[’`´]/g,"'");
+const plain=t=>ap(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').trim();
+const low=t=>ap(t).toLowerCase().replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').trim();
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ART=(CFG.articles||[]).length?new RegExp('^(?:'+CFG.articles.map(x=>x.endsWith("'")?reEsc(x):reEsc(x)+' ').join('|')+')'):null;
+const strip=t=>ART?t.replace(ART,''):t;
+let S,mode='pick';
+function q1(w){const fwd=mode==='type'?false:Math.random()<.5,k=fwd?1:0,o=sh(W.filter(x=>x!==w)).slice(0,3);
+  return{q:fwd?w[0]:w[1],toNative:fwd,dir:fwd?U.dirToNative:U.dirToTarget,a:w[k],opts:sh([w,...o]).map(x=>x[k]),pair:w}}
+function start(pool){S={mode,qs:sh(pool||W).slice(0,pool?999:N).map(q1),i:0,score:0,wrong:[],hist:[],picked:null,res:null,typed:''};draw()}
+function check(q,t){
+  if(!t.trim())return{k:'bad',m:U.empty};
+  if(q.toNative){const alts=q.a.split(/[(),\/]/).map(x=>plain(x)).filter(Boolean);
+    return alts.includes(plain(t))||plain(q.a)===plain(t)?{k:'ok'}:{k:'bad'}}
+  const alts=q.a.split('/').map(low).filter(Boolean),u=low(t);
+  for(const a of alts){
+    if(u===a)return{k:'ok'};
+    if(plain(u)===plain(a))return{k:'warn',pt:1,m:U.accent};
+    if(ART&&ART.test(a)){
+      if(plain(u)===plain(strip(a)))return{k:'warn',pt:0,m:U.noArticle};
+      if(ART.test(u)&&plain(strip(u))===plain(strip(a)))return{k:'warn',pt:0,m:U.wrongArticle};
+    }
+  }
+  return{k:'bad'};
+}
+function record(k,q){S.hist[S.i]=k;if(k!=='ok')S.wrong.push(q.pair)}
+function dots(){return S.qs.length>30?'':`<div class="dots">${S.qs.map((_,n)=>`<i class="${S.hist[n]||(n===S.i?'now':'')}"></i>`).join('')}</div>`}
+function draw(){
+  S.hist=S.hist||[];
+  const {qs,i}=S;
+  if(i>=qs.length)return end();
+  const q=qs[i],p=S.picked,r=S.res,done=S.mode==='pick'?p!==null:r!==null,P=CFG.praise;
+  let body,fb='';
+  if(S.mode==='pick'){
+    body=`<div class="opts">${q.opts.map((o,n)=>`<button class="opt ${!done?'':o===q.a?'ok':n===p?'bad':''}" data-n="${n}" ${done?'disabled':''}><b>${n+1}</b><span>${esc(o)}</span></button>`).join('')}</div>
+    ${done?'':`<div class="row"><button class="ghost" id="idk">${U.idk}</button></div>`}`;
+    if(done){const right=q.opts[p]===q.a;fb=p===-1?['bad',U.remember]:right?['ok',P[i%P.length]]:['bad',U.wrong];}
+    hint.textContent=done?U.hintNext:U.hintPick;
+  }else{
+    body=`<form id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(U.placeholder)}" value="${esc(S.typed)}" class="${r?r.k:''}" ${done?'disabled':''}>
+    ${done?'':`${(CFG.keys||[]).length?`<div class="keys">${CFG.keys.map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+    <div class="row"><button class="go" type="submit">${U.check}</button><button type="button" class="ghost" id="idk">${U.idk}</button></div>`}</form>`;
+    if(done)fb=r.k==='ok'?['ok',P[i%P.length]]:r.k==='warn'?['warn',r.m]:['bad',r.idk?U.remember:(r.m||U.wrong)];
+    hint.textContent=done?U.hintNext:U.hintType;
+  }
+  const fbHtml=done?`<div class="fb ${fb[0]}">${esc(fb[1])}${fb[0]==='ok'?'':`<small>${esc(q.pair[0])} – ${esc(q.pair[1])}</small>`}</div>
+    <div class="row"><button class="go red" id="nx">${i+1<qs.length?U.next:U.seeResult}</button></div>`:'';
+  app.innerHTML=`<div class="top">${dots()}<span>${fmt(U.counter,{i:i+1,n:qs.length})} · <span class="pts">${fmt(U.points,{p:S.score})}</span></span></div>
+  <div class="face"><span class="dir">${esc(q.dir)}</span><div class="word">${esc(q.q)}</div><div class="flag"></div></div>
+  <div class="body">${body}${fbHtml}</div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.n)));
+  const inp=document.getElementById('ans'),f=document.getElementById('f');
+  if(inp){inp.addEventListener('input',()=>S.typed=inp.value);if(!done)inp.focus();}
+  app.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a,c=b.dataset.c;inp.value=inp.value.slice(0,a)+c+inp.value.slice(z);S.typed=inp.value;inp.focus();inp.setSelectionRange(a+c.length,a+c.length)}));
+  if(f)f.addEventListener('submit',e=>{e.preventDefault();if(done)return;S.res=check(q,inp.value);if(S.res.k==='ok'||(S.res.k==='warn'&&S.res.pt))S.score++;record(S.res.k,q);draw();focusNext()});
+  const idk=document.getElementById('idk');
+  if(idk)idk.addEventListener('click',()=>{if(S.mode==='pick')S.picked=-1;else S.res={k:'bad',idk:1};record('bad',q);draw();focusNext()});
+  const nx=document.getElementById('nx');if(nx)nx.addEventListener('click',next);
+}
+function focusNext(){const n=document.getElementById('nx');if(n)n.focus()}
+function pick(n){const q=S.qs[S.i];if(S.picked!==null)return;S.picked=n;const ok=q.opts[n]===q.a;if(ok)S.score++;record(ok?'ok':'bad',q);draw();focusNext()}
+function next(){S.i++;S.picked=null;S.res=null;S.typed='';draw()}
+function end(){
+  hint.textContent='';
+  const t=S.qs.length,s=S.score,pc=t?s/t:0,msg=s===t?U.end100:pc>=.8?U.end80:pc>=.5?U.end50:U.end0;
+  const C=2*Math.PI*70,col=pc>=.8?'var(--ok)':pc>=.5?'var(--warn)':'var(--bad)';
+  app.innerHTML=`<div class="end">
+  <svg class="ring" viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="70" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}" transform="rotate(-90 85 85)"/><text x="85" y="82" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="40" fill="currentColor">${s}/${t}</text><text x="85" y="108" text-anchor="middle" font-size="14" fill="currentColor" opacity=".6">${esc(U.pointsWord)}</text></svg>
+  <h2>${esc(msg)}</h2>
+  ${S.wrong.length?`<ul class="rev">${S.wrong.map(w=>`<li><b>${esc(w[0])}</b><span>${esc(w[1])}</span></li>`).join('')}</ul>`:''}
+  <div class="row">${S.wrong.length?`<button class="go red" id="rw">${U.repeatWrong}</button>`:''}<button class="go" id="nw">${U.newRound}</button></div></div>`;
+  const rw=document.getElementById('rw');if(rw)rw.addEventListener('click',()=>start(S.wrong.slice()));
+  document.getElementById('nw').addEventListener('click',()=>start());
+}
+function setMode(m){mode=m;document.getElementById('m-pick').setAttribute('aria-pressed',m==='pick');document.getElementById('m-type').setAttribute('aria-pressed',m==='type');}
+document.getElementById('m-pick').addEventListener('click',()=>{setMode('pick');start()});
+document.getElementById('m-type').addEventListener('click',()=>{setMode('type');start()});
+addEventListener('keydown',e=>{
+  if(!S||e.target.tagName==='INPUT'&&!e.target.disabled)return;
+  if(S.mode==='pick'&&S.picked===null&&/^[1-4]$/.test(e.key)&&S.i<S.qs.length){pick(+e.key-1);e.preventDefault()}
+});
+const h=window.claude?.hot;
+h?.snapshot(()=>S);
+const boot=d=>{if(d&&d.qs){S=d;setMode(d.mode||'pick');draw()}else start()};
+h?.ready?h.ready(boot):boot(h?.data);
+}
+</script></body></html>
