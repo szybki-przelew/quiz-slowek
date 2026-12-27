@@ -47,7 +47,7 @@ Copy the template exactly and replace only these placeholders:
 - `ui` – every interface string, written in the USER'S language (not the target language). Keep the keys and the `{i}`, `{n}`, `{p}` slots:
 
 ```json
-{"modePick":"Wybór odpowiedzi","modeType":"Wpisywanie","dirToNative":"Co znaczy po polsku?","dirToTarget":"Jak to będzie po francusku?","placeholder":"wpisz po francusku…","check":"Sprawdź","idk":"Nie wiem","next":"Dalej","seeResult":"Zobacz wynik","remember":"Nic nie szkodzi. Zapamiętaj:","wrong":"Niestety, nie tym razem.","empty":"Brak odpowiedzi.","accent":"Dobrze, ale uważaj na akcent.","noArticle":"Prawie: zabrakło rodzajnika.","wrongArticle":"Prawie: zły rodzajnik.","hintPick":"Skróty: klawisze 1–4 wybierają odpowiedź","hintType":"Pamiętaj o rodzajniku przy rzeczownikach · Enter: sprawdź","hintNext":"Enter: dalej","counter":"Pytanie {i}/{n}","points":"{p} pkt","pointsWord":"punktów","end100":"Parfait ! Bez błędu.","end80":"Très bien ! Świetny wynik.","end50":"Nieźle, ale warto powtórzyć.","end0":"Trzeba jeszcze popracować.","repeatWrong":"Powtórz błędne słowa","newRound":"Nowa runda","listen":"Posłuchaj wymowy"}
+{"modePick":"Wybór odpowiedzi","modeType":"Wpisywanie","dirToNative":"Co znaczy po polsku?","dirToTarget":"Jak to będzie po francusku?","placeholder":"wpisz po francusku…","check":"Sprawdź","idk":"Nie wiem","next":"Dalej","seeResult":"Zobacz wynik","remember":"Nic nie szkodzi. Zapamiętaj:","wrong":"Niestety, nie tym razem.","empty":"Brak odpowiedzi.","accent":"Dobrze, ale uważaj na akcent.","noArticle":"Prawie: zabrakło rodzajnika.","wrongArticle":"Prawie: zły rodzajnik.","hintPick":"Skróty: klawisze 1–4 wybierają odpowiedź","hintType":"Pamiętaj o rodzajniku przy rzeczownikach · Enter: sprawdź","hintNext":"Enter: dalej","counter":"Pytanie {i}/{n}","points":"{p} pkt","pointsWord":"punktów","end100":"Parfait ! Bez błędu.","end80":"Très bien ! Świetny wynik.","end50":"Nieźle, ale warto powtórzyć.","end0":"Trzeba jeszcze popracować.","repeatWrong":"Powtórz błędne słowa","newRound":"Nowa runda","listen":"Posłuchaj wymowy","voice":"Głos:","noVoice":"Brak głosu dla tego języka w systemie – pobierz go w ustawieniach systemu."}
 ```
 
 For a language without articles, drop the article hint from `hintType`.
@@ -64,7 +64,7 @@ JSON goes into a script, so escape nothing beyond normal JSON; never put `</scri
 - Two modes: multiple choice (4 options, random direction) and typing (always native → target, with special-character buttons; Enter submits).
 - "Don't know" button in both modes: shows the answer, no point, word goes to review.
 - Typing check: exact (ignoring case and punctuation) = point; differs only in accents = point + warning; missing or wrong article = "almost", no point, goes to review; else wrong.
-- Speaker button reads the target-language word aloud: next to the word when it is shown in the target language, in the feedback after every answer (so it never gives away a typed answer), and next to each word in the review list.
+- Speaker button reads the target-language word aloud: next to the word when it is shown in the target language, in the feedback after every answer (so it never gives away a typed answer), and next to each word in the review list. The page picks the best installed voice for the language (prefers premium/enhanced, avoids novelty voices) and shows a voice selector under the card; the choice is remembered. If speech sounds poor, tell the user to download a better voice for the language in their system settings (macOS: Accessibility → Spoken Content → System voice → Manage voices; Windows: Settings → Time & language → Speech).
 - Dots show progress; keys 1–4 answer in choice mode; end screen shows the score ring, the words to review, "repeat wrong words" and "new round". State survives a page reload.
 
 ## Template
@@ -140,6 +140,7 @@ input.ok{border-color:var(--ok)}input.bad{border-color:var(--bad)}input.warn{bor
 .say:hover{border-color:var(--c3)}.say svg{width:22px;height:22px}
 .say.sm{width:36px;height:36px;margin:0 0 0 6px}.say.sm svg{width:18px;height:18px}
 .wordrow{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.hint select{font:14px Inter,sans-serif;min-height:36px;max-width:100%;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px}
 .hint{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -154,6 +155,7 @@ input.ok{border-color:var(--ok)}input.bad{border-color:var(--bad)}input.warn{bor
 <div class="modes"><button id="m-pick" aria-pressed="true"></button><button id="m-type" aria-pressed="false"></button></div>
 <div id="app" class="card"></div>
 <p class="hint" id="hint"></p>
+<p class="hint" id="vbox"></p>
 </main>
 <script>
 {
@@ -175,9 +177,14 @@ const strip=t=>ART?t.replace(ART,''):t;
 const TTS='speechSynthesis' in window&&CFG.speechLang;
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const sayBtn=(t,sm)=>TTS?`<button type="button" class="say${sm?' sm':''}" data-say="${esc(t)}" aria-label="${esc(U.listen)}" title="${esc(U.listen)}">${SPK}</button>`:'';
-function voice(){const v=speechSynthesis.getVoices(),L=CFG.speechLang.toLowerCase(),b=L.split('-')[0];return v.find(x=>x.lang.toLowerCase().replace('_','-')===L)||v.find(x=>x.lang.toLowerCase().startsWith(b))}
-function say(t){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=CFG.speechLang;const v=voice();if(v)u.voice=v;u.rate=CFG.speechRate||.9;speechSynthesis.speak(u)}catch(e){}}
-if(TTS)speechSynthesis.getVoices();
+function voices(){const L=CFG.speechLang.toLowerCase(),b=L.split('-')[0];return speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().replace('_','-').startsWith(b)).map(v=>{const n=v.name.toLowerCase(),l=v.lang.toLowerCase().replace('_','-');let sc=(l===L?50:0)+(/premium/.test(n)?40:/enhanced|neural|natural|siri/.test(n)?30:/google/.test(n)?20:0)-(/compact|eloquence|bad news|bells|whisper|zarvox|grandma|grandpa|rocko|shelley|flo|reed|sandy/.test(n)?60:0)+(v.localService?0:5);return{v,sc}}).sort((a,c)=>c.sc-a.sc).map(x=>x.v)}
+let VK='quizVoice:'+CFG.speechLang;
+function voice(){const vs=voices();let want=null;try{want=localStorage.getItem(VK)}catch(e){}return vs.find(v=>v.name===want)||vs[0]}
+function voiceUI(){const box=document.getElementById('vbox');if(!box||!TTS)return;const vs=voices();if(!vs.length){box.innerHTML=esc(U.noVoice);return}
+  const cur=voice();box.innerHTML=`<label for="vsel">${esc(U.voice)}</label> <select id="vsel">${vs.map(v=>`<option${cur&&v.name===cur.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select>`;
+  document.getElementById('vsel').addEventListener('change',e=>{try{localStorage.setItem(VK,e.target.value)}catch(_){}say(S&&S.qs[S.i]?S.qs[S.i].pair[0]:W[0][0])})}
+function say(t){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=CFG.speechLang;const v=voice();if(v)u.voice=v;u.rate=CFG.speechRate||.85;speechSynthesis.speak(u)}catch(e){}}
+if(TTS){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',voiceUI);setTimeout(voiceUI,300)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();say(b.dataset.say)}});
 let S,mode='pick';
 function q1(w){const fwd=mode==='type'?false:Math.random()<.5,k=fwd?1:0,o=sh(W.filter(x=>x!==w)).slice(0,3);
