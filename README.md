@@ -1,6 +1,6 @@
 # Quiz ze słówek – skill do Claude
 
-Klikany quiz ze słówek dla **dowolnego języka**: wybór odpowiedzi i wpisywanie, przycisk „Nie wiem”, sprawdzanie akcentów i rodzajników, powtórka błędnych słów, czytanie słówek na głos. Claude buduje go z Twojej własnej bazy słówek albo, jeśli jej nie masz, sam dobiera słowa do poziomu i tematu.
+Klikany quiz ze słówek dla **dowolnego języka**: wybór odpowiedzi, wpisywanie i dyktando, przycisk „Nie wiem”, sprawdzanie akcentów i rodzajników, powtórka błędnych słów, czytanie słówek na głos. Claude buduje go z Twojej własnej bazy słówek albo, jeśli jej nie masz, sam dobiera słowa do poziomu i tematu.
 
 *English below.*
 
@@ -31,7 +31,7 @@ Baza może mieć dowolny prosty format: `słowo – tłumaczenie`, `słowo = tł
 
 ## English
 
-A clickable vocabulary quiz for **any language** (multiple choice and typing, a "don't know" button, accent and article checking, review of wrong words, words read aloud). Claude builds it from your own word list, or picks words for a level and topic if you have none.
+A clickable vocabulary quiz for **any language** (multiple choice, typing and dictation, a "don't know" button, accent and article checking, review of wrong words, words read aloud). Claude builds it from your own word list, or picks words for a level and topic if you have none.
 
 **Install:** download [quiz-slowek.zip](quiz-slowek.zip), then in Claude go to **Settings → Capabilities → Skills → Upload skill**. Code execution and file creation must be on.
 

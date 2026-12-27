@@ -1,6 +1,6 @@
 ---
 name: quiz-slowek
-description: Builds a clickable vocabulary quiz (multiple choice and typing) for any language, from the user's own word list or, if there is none, from a level and topic they choose.
+description: Builds a clickable vocabulary quiz (multiple choice, typing and dictation) for any language, from the user's own word list or, if there is none, from a level and topic they choose.
 ---
 
 # Vocabulary quiz for any language
@@ -47,7 +47,7 @@ Copy the template exactly and replace only these placeholders:
 - `ui` – every interface string, written in the USER'S language (not the target language). Keep the keys and the `{i}`, `{n}`, `{p}` slots:
 
 ```json
-{"modePick":"Wybór odpowiedzi","modeType":"Wpisywanie","dirToNative":"Co znaczy po polsku?","dirToTarget":"Jak to będzie po francusku?","placeholder":"wpisz po francusku…","check":"Sprawdź","idk":"Nie wiem","next":"Dalej","seeResult":"Zobacz wynik","remember":"Nic nie szkodzi. Zapamiętaj:","wrong":"Niestety, nie tym razem.","empty":"Brak odpowiedzi.","accent":"Dobrze, ale uważaj na akcent.","noArticle":"Prawie: zabrakło rodzajnika.","wrongArticle":"Prawie: zły rodzajnik.","hintPick":"Skróty: klawisze 1–4 wybierają odpowiedź","hintType":"Pamiętaj o rodzajniku przy rzeczownikach · Enter: sprawdź","hintNext":"Enter: dalej","counter":"Pytanie {i}/{n}","points":"{p} pkt","pointsWord":"punktów","end100":"Parfait ! Bez błędu.","end80":"Très bien ! Świetny wynik.","end50":"Nieźle, ale warto powtórzyć.","end0":"Trzeba jeszcze popracować.","repeatWrong":"Powtórz błędne słowa","newRound":"Nowa runda","listen":"Posłuchaj wymowy","voice":"Głos:","noVoice":"Brak głosu dla tego języka w systemie – pobierz go w ustawieniach systemu."}
+{"modePick":"Wybór odpowiedzi","modeType":"Wpisywanie","dirToNative":"Co znaczy po polsku?","dirToTarget":"Jak to będzie po francusku?","placeholder":"wpisz po francusku…","check":"Sprawdź","idk":"Nie wiem","next":"Dalej","seeResult":"Zobacz wynik","remember":"Nic nie szkodzi. Zapamiętaj:","wrong":"Niestety, nie tym razem.","empty":"Brak odpowiedzi.","accent":"Dobrze, ale uważaj na akcent.","noArticle":"Prawie: zabrakło rodzajnika.","wrongArticle":"Prawie: zły rodzajnik.","hintPick":"Skróty: klawisze 1–4 wybierają odpowiedź","hintType":"Pamiętaj o rodzajniku przy rzeczownikach · Enter: sprawdź","hintNext":"Enter: dalej","counter":"Pytanie {i}/{n}","points":"{p} pkt","pointsWord":"punktów","end100":"Parfait ! Bez błędu.","end80":"Très bien ! Świetny wynik.","end50":"Nieźle, ale warto powtórzyć.","end0":"Trzeba jeszcze popracować.","repeatWrong":"Powtórz błędne słowa","newRound":"Nowa runda","listen":"Posłuchaj wymowy","voice":"Głos:","modeDict":"Dyktando","dirDict":"Posłuchaj i wpisz po francusku","replay":"Odtwórz","slow":"Wolniej","placeholderDict":"wpisz, co słyszysz…","hintDict":"Shift+Enter: odtwórz ponownie · Enter: sprawdź","noVoice":"Brak głosu dla tego języka w systemie – pobierz go w ustawieniach systemu."}
 ```
 
 For a language without articles, drop the article hint from `hintType`.
@@ -61,7 +61,7 @@ JSON goes into a script, so escape nothing beyond normal JSON; never put `</scri
 
 ## 5. What the page does (for answering questions; already built into the template)
 
-- Two modes: multiple choice (4 options, random direction) and typing (always native → target, with special-character buttons; Enter submits).
+- Three modes: multiple choice (4 options, random direction), typing (always native → target, with special-character buttons; Enter submits) and dictation (the target word is read aloud but not shown; the user types it; "Play" and "Slower" buttons, Shift+Enter replays; the word and its translation are revealed after the answer). The dictation button hides itself when the browser has no speech synthesis.
 - "Don't know" button in both modes: shows the answer, no point, word goes to review.
 - Typing check: exact (ignoring case and punctuation) = point; differs only in accents = point + warning; missing or wrong article = "almost", no point, goes to review; else wrong.
 - Speaker button reads the target-language word aloud: next to the word when it is shown in the target language, in the feedback after every answer (so it never gives away a typed answer), and next to each word in the review list. The page picks the best installed voice for the language (prefers premium/enhanced, avoids novelty voices) and shows a voice selector under the card; the choice is remembered. If speech sounds poor, tell the user to download a better voice for the language in their system settings (macOS: Accessibility → Spoken Content → System voice → Manage voices; Windows: Settings → Time & language → Speech).
@@ -88,7 +88,7 @@ h1{font:800 38px/1.05 Rubik,sans-serif;margin:0}
 header p{margin:4px 0 0;opacity:.92}
 .stripe{height:12px;background:var(--c2)}
 main{max-width:720px;margin:-56px auto 0;padding:0 16px 48px;position:relative}
-.modes{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgb(0 0 0/.12);margin-bottom:16px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));background:var(--card);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgb(0 0 0/.12);margin-bottom:16px}
 .modes button{border:0;border-radius:999px;min-height:46px;font:700 15px Inter,sans-serif;background:none;color:var(--soft);cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--c3);color:#fff}
 .card{background:var(--card);border-radius:26px;box-shadow:0 14px 40px rgb(0 0 0/.14);overflow:hidden}
@@ -141,6 +141,11 @@ input.ok{border-color:var(--ok)}input.bad{border-color:var(--bad)}input.warn{bor
 .say.sm{width:36px;height:36px;margin:0 0 0 6px}.say.sm svg{width:18px;height:18px}
 .wordrow{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
 .hint select{font:14px Inter,sans-serif;min-height:36px;max-width:100%;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px}
+.listen{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0 16px}
+.big{display:inline-flex;align-items:center;gap:10px;min-height:64px;padding:0 26px;border-radius:999px;border:0;background:var(--c3);color:#fff;font-weight:700}
+.big svg{width:28px;height:28px}
+.slow{min-height:64px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;color:var(--soft)}
+.reveal{font:800 clamp(28px,7vw,44px)/1.1 Rubik,sans-serif;margin:10px 0 0}
 .hint{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -152,7 +157,7 @@ input.ok{border-color:var(--ok)}input.bad{border-color:var(--bad)}input.warn{bor
 </header>
 <div class="stripe"></div>
 <main>
-<div class="modes"><button id="m-pick" aria-pressed="true"></button><button id="m-type" aria-pressed="false"></button></div>
+<div class="modes"><button id="m-pick" aria-pressed="true"></button><button id="m-type" aria-pressed="false"></button><button id="m-dict" aria-pressed="false" hidden></button></div>
 <div id="app" class="card"></div>
 <p class="hint" id="hint"></p>
 <p class="hint" id="vbox"></p>
@@ -166,7 +171,7 @@ const W=__WORDS__;
 const U=CFG.ui,N=CFG.perRound||15,app=document.getElementById('app'),hint=document.getElementById('hint'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 document.getElementById('h1').textContent=CFG.title;document.getElementById('sub').textContent=CFG.subtitle;
-document.getElementById('m-pick').textContent=U.modePick;document.getElementById('m-type').textContent=U.modeType;
+document.getElementById('m-pick').textContent=U.modePick;document.getElementById('m-type').textContent=U.modeType;document.getElementById('m-dict').textContent=U.modeDict||'';
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ap=t=>t.replace(/[’`´]/g,"'");
 const plain=t=>ap(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').trim();
@@ -183,12 +188,12 @@ function voice(){const vs=voices();let want=null;try{want=localStorage.getItem(V
 function voiceUI(){const box=document.getElementById('vbox');if(!box||!TTS)return;const vs=voices();if(!vs.length){box.innerHTML=esc(U.noVoice);return}
   const cur=voice();box.innerHTML=`<label for="vsel">${esc(U.voice)}</label> <select id="vsel">${vs.map(v=>`<option${cur&&v.name===cur.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select>`;
   document.getElementById('vsel').addEventListener('change',e=>{try{localStorage.setItem(VK,e.target.value)}catch(_){}say(S&&S.qs[S.i]?S.qs[S.i].pair[0]:W[0][0])})}
-function say(t){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=CFG.speechLang;const v=voice();if(v)u.voice=v;u.rate=CFG.speechRate||.85;speechSynthesis.speak(u)}catch(e){}}
-if(TTS){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',voiceUI);setTimeout(voiceUI,300)}
+function say(t,r){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=CFG.speechLang;const v=voice();if(v)u.voice=v;u.rate=r||CFG.speechRate||.85;speechSynthesis.speak(u)}catch(e){}}
+if(TTS){document.getElementById('m-dict').hidden=!U.modeDict;speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',voiceUI);setTimeout(voiceUI,300)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();say(b.dataset.say)}});
 let S,mode='pick';
-function q1(w){const fwd=mode==='type'?false:Math.random()<.5,k=fwd?1:0,o=sh(W.filter(x=>x!==w)).slice(0,3);
-  return{q:fwd?w[0]:w[1],toNative:fwd,dir:fwd?U.dirToNative:U.dirToTarget,a:w[k],opts:sh([w,...o]).map(x=>x[k]),pair:w}}
+function q1(w){const fwd=mode!=='pick'?false:Math.random()<.5,k=fwd?1:0,o=sh(W.filter(x=>x!==w)).slice(0,3);
+  return{q:fwd?w[0]:w[1],toNative:fwd,dir:mode==='dict'?U.dirDict:fwd?U.dirToNative:U.dirToTarget,a:w[k],opts:sh([w,...o]).map(x=>x[k]),pair:w}}
 function start(pool){S={mode,qs:sh(pool||W).slice(0,pool?999:N).map(q1),i:0,score:0,wrong:[],hist:[],picked:null,res:null,typed:''};draw()}
 function check(q,t){
   if(!t.trim())return{k:'bad',m:U.empty};
@@ -219,17 +224,21 @@ function draw(){
     if(done){const right=q.opts[p]===q.a;fb=p===-1?['bad',U.remember]:right?['ok',P[i%P.length]]:['bad',U.wrong];}
     hint.textContent=done?U.hintNext:U.hintPick;
   }else{
-    body=`<form id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(U.placeholder)}" value="${esc(S.typed)}" class="${r?r.k:''}" ${done?'disabled':''}>
+    body=`<form id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(S.mode==='dict'?U.placeholderDict||U.placeholder:U.placeholder)}" value="${esc(S.typed)}" class="${r?r.k:''}" ${done?'disabled':''}>
     ${done?'':`${(CFG.keys||[]).length?`<div class="keys">${CFG.keys.map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
     <div class="row"><button class="go" type="submit">${U.check}</button><button type="button" class="ghost" id="idk">${U.idk}</button></div>`}</form>`;
     if(done)fb=r.k==='ok'?['ok',P[i%P.length]]:r.k==='warn'?['warn',r.m]:['bad',r.idk?U.remember:(r.m||U.wrong)];
-    hint.textContent=done?U.hintNext:U.hintType;
+    hint.textContent=done?U.hintNext:S.mode==='dict'?U.hintDict:U.hintType;
   }
   const fbHtml=done?`<div class="fb ${fb[0]}"><div class="fbl"><span>${esc(fb[1])}${fb[0]==='ok'?'':`<small>${esc(q.pair[0])} – ${esc(q.pair[1])}</small>`}</span>${sayBtn(q.pair[0],1)}</div></div>
     <div class="row"><button class="go red" id="nx">${i+1<qs.length?U.next:U.seeResult}</button></div>`:'';
   app.innerHTML=`<div class="top">${dots()}<span>${fmt(U.counter,{i:i+1,n:qs.length})} · <span class="pts">${fmt(U.points,{p:S.score})}</span></span></div>
-  <div class="face"><span class="dir">${esc(q.dir)}</span><div class="wordrow"><div class="word">${esc(q.q)}</div>${q.toNative?sayBtn(q.q):''}</div><div class="flag"></div></div>
+  <div class="face"><span class="dir">${esc(q.dir)}</span>${S.mode==='dict'?`<div class="listen"><button type="button" class="big" id="play">${SPK}${esc(U.replay)}</button><button type="button" class="slow" id="slow">${esc(U.slow)}</button></div>${done?`<div class="reveal">${esc(q.pair[0])}</div><div class="dir" style="background:none">${esc(q.pair[1])}</div>`:''}`:`<div class="wordrow"><div class="word">${esc(q.q)}</div>${q.toNative?sayBtn(q.q):''}</div>`}<div class="flag"></div></div>
   <div class="body">${body}${fbHtml}</div>`;
+  const pl=document.getElementById('play'),sl=document.getElementById('slow');
+  if(pl)pl.addEventListener('click',()=>{say(q.pair[0]);const a=document.getElementById('ans');if(a&&!a.disabled)a.focus()});
+  if(sl)sl.addEventListener('click',()=>{say(q.pair[0],.55);const a=document.getElementById('ans');if(a&&!a.disabled)a.focus()});
+  if(S.mode==='dict'&&!done)say(q.pair[0]);
   app.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.n)));
   const inp=document.getElementById('ans'),f=document.getElementById('f');
   if(inp){inp.addEventListener('input',()=>S.typed=inp.value);if(!done)inp.focus();}
@@ -254,10 +263,12 @@ function end(){
   const rw=document.getElementById('rw');if(rw)rw.addEventListener('click',()=>start(S.wrong.slice()));
   document.getElementById('nw').addEventListener('click',()=>start());
 }
-function setMode(m){mode=m;document.getElementById('m-pick').setAttribute('aria-pressed',m==='pick');document.getElementById('m-type').setAttribute('aria-pressed',m==='type');}
+function setMode(m){mode=m;for(const k of['pick','type','dict'])document.getElementById('m-'+k).setAttribute('aria-pressed',m===k);}
 document.getElementById('m-pick').addEventListener('click',()=>{setMode('pick');start()});
 document.getElementById('m-type').addEventListener('click',()=>{setMode('type');start()});
+document.getElementById('m-dict').addEventListener('click',()=>{setMode('dict');start()});
 addEventListener('keydown',e=>{
+  if(S&&S.mode==='dict'&&e.key==='Enter'&&e.shiftKey&&S.i<S.qs.length){e.preventDefault();say(S.qs[S.i].pair[0]);return}
   if(!S||e.target.tagName==='INPUT'&&!e.target.disabled)return;
   if(S.mode==='pick'&&S.picked===null&&/^[1-4]$/.test(e.key)&&S.i<S.qs.length){pick(+e.key-1);e.preventDefault()}
 });
