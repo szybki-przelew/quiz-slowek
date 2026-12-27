@@ -42,11 +42,12 @@ Copy the template exactly and replace only these placeholders:
 - `perRound` – questions per round, default 15.
 - `keys` – buttons for the special characters of the target language that the user's keyboard may lack. French: é è ê à â ç ô û ù ï î ë œ '. Spanish: á é í ó ú ñ ü. German: ä ö ü ß. Italian: à è é ì ò ù. Portuguese: á â ã à ç é ê í ó ô õ ú. Empty array for English.
 - `articles` – the articles to check on the typed answer, lowercase; one ending with an apostrophe attaches without a space. French: le la les l' un une. Spanish: el la los las un una. German: der die das ein eine. Italian: il lo la i gli le l' un uno una un'. Portuguese: o a os as um uma. Empty array for languages without articles.
+- `speechLang` – BCP 47 code for reading words aloud with the browser's speech synthesis, e.g. `fr-FR`, `es-ES`, `pt-PT` / `pt-BR`, `de-DE`, `it-IT`, `en-GB`. Pick the variant the user learns. The speaker buttons hide themselves if the browser has no speech synthesis.
 - `praise` – 5 short cheers in the target language ("Très bien !", "Bravo !").
 - `ui` – every interface string, written in the USER'S language (not the target language). Keep the keys and the `{i}`, `{n}`, `{p}` slots:
 
 ```json
-{"modePick":"Wybór odpowiedzi","modeType":"Wpisywanie","dirToNative":"Co znaczy po polsku?","dirToTarget":"Jak to będzie po francusku?","placeholder":"wpisz po francusku…","check":"Sprawdź","idk":"Nie wiem","next":"Dalej","seeResult":"Zobacz wynik","remember":"Nic nie szkodzi. Zapamiętaj:","wrong":"Niestety, nie tym razem.","empty":"Brak odpowiedzi.","accent":"Dobrze, ale uważaj na akcent.","noArticle":"Prawie: zabrakło rodzajnika.","wrongArticle":"Prawie: zły rodzajnik.","hintPick":"Skróty: klawisze 1–4 wybierają odpowiedź","hintType":"Pamiętaj o rodzajniku przy rzeczownikach · Enter: sprawdź","hintNext":"Enter: dalej","counter":"Pytanie {i}/{n}","points":"{p} pkt","pointsWord":"punktów","end100":"Parfait ! Bez błędu.","end80":"Très bien ! Świetny wynik.","end50":"Nieźle, ale warto powtórzyć.","end0":"Trzeba jeszcze popracować.","repeatWrong":"Powtórz błędne słowa","newRound":"Nowa runda"}
+{"modePick":"Wybór odpowiedzi","modeType":"Wpisywanie","dirToNative":"Co znaczy po polsku?","dirToTarget":"Jak to będzie po francusku?","placeholder":"wpisz po francusku…","check":"Sprawdź","idk":"Nie wiem","next":"Dalej","seeResult":"Zobacz wynik","remember":"Nic nie szkodzi. Zapamiętaj:","wrong":"Niestety, nie tym razem.","empty":"Brak odpowiedzi.","accent":"Dobrze, ale uważaj na akcent.","noArticle":"Prawie: zabrakło rodzajnika.","wrongArticle":"Prawie: zły rodzajnik.","hintPick":"Skróty: klawisze 1–4 wybierają odpowiedź","hintType":"Pamiętaj o rodzajniku przy rzeczownikach · Enter: sprawdź","hintNext":"Enter: dalej","counter":"Pytanie {i}/{n}","points":"{p} pkt","pointsWord":"punktów","end100":"Parfait ! Bez błędu.","end80":"Très bien ! Świetny wynik.","end50":"Nieźle, ale warto powtórzyć.","end0":"Trzeba jeszcze popracować.","repeatWrong":"Powtórz błędne słowa","newRound":"Nowa runda","listen":"Posłuchaj wymowy"}
 ```
 
 For a language without articles, drop the article hint from `hintType`.
@@ -63,6 +64,7 @@ JSON goes into a script, so escape nothing beyond normal JSON; never put `</scri
 - Two modes: multiple choice (4 options, random direction) and typing (always native → target, with special-character buttons; Enter submits).
 - "Don't know" button in both modes: shows the answer, no point, word goes to review.
 - Typing check: exact (ignoring case and punctuation) = point; differs only in accents = point + warning; missing or wrong article = "almost", no point, goes to review; else wrong.
+- Speaker button reads the target-language word aloud: next to the word when it is shown in the target language, in the feedback after every answer (so it never gives away a typed answer), and next to each word in the review list.
 - Dots show progress; keys 1–4 answer in choice mode; end screen shows the score ring, the words to review, "repeat wrong words" and "new round". State survives a page reload.
 
 ## Template
@@ -125,14 +127,19 @@ input.ok{border-color:var(--ok)}input.bad{border-color:var(--bad)}input.warn{bor
 .fb.ok{background:light-dark(#e3f4ea,#163222);color:light-dark(#11633a,#8fe0b2)}
 .fb.bad{background:light-dark(#fde6e8,#3a1a1e);color:light-dark(#a3182a,#ff9aa6)}
 .fb.warn{background:light-dark(#fff3d1,#3a2f12);color:light-dark(#8a5d00,#ffd76a)}
+.fbl{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .fb small{display:block;font-weight:400;margin-top:2px;opacity:.9}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 .end{text-align:center;padding:30px 22px}
 .ring{width:170px;height:170px;margin:0 auto 6px;display:block}
 .end h2{font:800 28px/1.1 Rubik,sans-serif;margin:6px 0}
 .rev{text-align:left;margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
-.rev li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--bg)}
+.rev li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--bg)}
 .rev b{color:var(--c1)}
+.say{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--c3);vertical-align:middle;margin-left:8px;padding:0}
+.say:hover{border-color:var(--c3)}.say svg{width:22px;height:22px}
+.say.sm{width:36px;height:36px;margin:0 0 0 6px}.say.sm svg{width:18px;height:18px}
+.wordrow{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
 .hint{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -165,6 +172,13 @@ const low=t=>ap(t).toLowerCase().replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').t
 const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const ART=(CFG.articles||[]).length?new RegExp('^(?:'+CFG.articles.map(x=>x.endsWith("'")?reEsc(x):reEsc(x)+' ').join('|')+')'):null;
 const strip=t=>ART?t.replace(ART,''):t;
+const TTS='speechSynthesis' in window&&CFG.speechLang;
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const sayBtn=(t,sm)=>TTS?`<button type="button" class="say${sm?' sm':''}" data-say="${esc(t)}" aria-label="${esc(U.listen)}" title="${esc(U.listen)}">${SPK}</button>`:'';
+function voice(){const v=speechSynthesis.getVoices(),L=CFG.speechLang.toLowerCase(),b=L.split('-')[0];return v.find(x=>x.lang.toLowerCase().replace('_','-')===L)||v.find(x=>x.lang.toLowerCase().startsWith(b))}
+function say(t){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=CFG.speechLang;const v=voice();if(v)u.voice=v;u.rate=CFG.speechRate||.9;speechSynthesis.speak(u)}catch(e){}}
+if(TTS)speechSynthesis.getVoices();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();say(b.dataset.say)}});
 let S,mode='pick';
 function q1(w){const fwd=mode==='type'?false:Math.random()<.5,k=fwd?1:0,o=sh(W.filter(x=>x!==w)).slice(0,3);
   return{q:fwd?w[0]:w[1],toNative:fwd,dir:fwd?U.dirToNative:U.dirToTarget,a:w[k],opts:sh([w,...o]).map(x=>x[k]),pair:w}}
@@ -204,10 +218,10 @@ function draw(){
     if(done)fb=r.k==='ok'?['ok',P[i%P.length]]:r.k==='warn'?['warn',r.m]:['bad',r.idk?U.remember:(r.m||U.wrong)];
     hint.textContent=done?U.hintNext:U.hintType;
   }
-  const fbHtml=done?`<div class="fb ${fb[0]}">${esc(fb[1])}${fb[0]==='ok'?'':`<small>${esc(q.pair[0])} – ${esc(q.pair[1])}</small>`}</div>
+  const fbHtml=done?`<div class="fb ${fb[0]}"><div class="fbl"><span>${esc(fb[1])}${fb[0]==='ok'?'':`<small>${esc(q.pair[0])} – ${esc(q.pair[1])}</small>`}</span>${sayBtn(q.pair[0],1)}</div></div>
     <div class="row"><button class="go red" id="nx">${i+1<qs.length?U.next:U.seeResult}</button></div>`:'';
   app.innerHTML=`<div class="top">${dots()}<span>${fmt(U.counter,{i:i+1,n:qs.length})} · <span class="pts">${fmt(U.points,{p:S.score})}</span></span></div>
-  <div class="face"><span class="dir">${esc(q.dir)}</span><div class="word">${esc(q.q)}</div><div class="flag"></div></div>
+  <div class="face"><span class="dir">${esc(q.dir)}</span><div class="wordrow"><div class="word">${esc(q.q)}</div>${q.toNative?sayBtn(q.q):''}</div><div class="flag"></div></div>
   <div class="body">${body}${fbHtml}</div>`;
   app.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.n)));
   const inp=document.getElementById('ans'),f=document.getElementById('f');
@@ -228,7 +242,7 @@ function end(){
   app.innerHTML=`<div class="end">
   <svg class="ring" viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="70" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}" transform="rotate(-90 85 85)"/><text x="85" y="82" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="40" fill="currentColor">${s}/${t}</text><text x="85" y="108" text-anchor="middle" font-size="14" fill="currentColor" opacity=".6">${esc(U.pointsWord)}</text></svg>
   <h2>${esc(msg)}</h2>
-  ${S.wrong.length?`<ul class="rev">${S.wrong.map(w=>`<li><b>${esc(w[0])}</b><span>${esc(w[1])}</span></li>`).join('')}</ul>`:''}
+  ${S.wrong.length?`<ul class="rev">${S.wrong.map(w=>`<li><span><b>${esc(w[0])}</b>${sayBtn(w[0],1)}</span><span>${esc(w[1])}</span></li>`).join('')}</ul>`:''}
   <div class="row">${S.wrong.length?`<button class="go red" id="rw">${U.repeatWrong}</button>`:''}<button class="go" id="nw">${U.newRound}</button></div></div>`;
   const rw=document.getElementById('rw');if(rw)rw.addEventListener('click',()=>start(S.wrong.slice()));
   document.getElementById('nw').addEventListener('click',()=>start());
@@ -242,7 +256,7 @@ addEventListener('keydown',e=>{
 });
 const h=window.claude?.hot;
 h?.snapshot(()=>S);
-const boot=d=>{if(d&&d.qs){S=d;setMode(d.mode||'pick');draw()}else start()};
+const boot=d=>{if(d&&d.qs&&d.qs.length&&'toNative' in d.qs[0]){S=d;setMode(d.mode||'pick');draw()}else start()};
 h?.ready?h.ready(boot):boot(h?.data);
 }
 </script></body></html>
