@@ -27,19 +27,6 @@ Baza może mieć dowolny prosty format: `słowo – tłumaczenie`, `słowo = tł
 - `quiz-slowek.zip` – to samo, spakowane do instalacji,
 - `examples/` – przykładowa baza i gotowy quiz francuski (`demo-francuski.html`, otwórz w przeglądarce).
 
-
----
-
-# Tabelki odmiany – drugi skill
-
-Interaktywne tabelki odmiany czasowników dla **dowolnego języka i czasu**. Wpisujesz formy dla każdej osoby, a każda kratka jest sprawdzana osobno: Enter sprawdza i przechodzi dalej, brak samego akcentu to tylko żółta uwaga, a ikona oka pokazuje odpowiedź. Do tego przyciski ze znakami specjalnymi, podpowiedź z regułą, polskie tłumaczenie każdej formy, wymowa na głos, losowanie (częściej trafiają czasowniki z błędami) i filtr „Do powtórki”. Claude bierze czasowniki z Twoich notatek albo sam dobiera je do poziomu.
-
-**Instalacja:** pobierz plik **[tabelki-odmiany.zip](tabelki-odmiany.zip)** i wgraj go tak samo jak quiz: **Ustawienia → Capabilities → Skills → Upload skill**.
-
-**Jak używać:** „Zrób mi tabelki odmiany z hiszpańskiego” i dołącz swoje notatki albo „Tabelki odmiany z francuskiego, A1, czas teraźniejszy”. Jedna strona to jeden czas.
-
-**W środku:** `tabelki-odmiany/SKILL.md` (instrukcja i szablon), `tabelki-odmiany.zip` (do instalacji), `examples/demo-odmiana-francuski.html` (gotowy przykład, otwórz w przeglądarce).
-
 ---
 
 ## English
@@ -49,7 +36,3 @@ A clickable vocabulary quiz for **any language** (multiple choice, typing and di
 **Install:** download [quiz-slowek.zip](quiz-slowek.zip), then in Claude go to **Settings → Capabilities → Skills → Upload skill**. Code execution and file creation must be on.
 
 **Use:** "Make me a vocabulary quiz in French" plus your word list, or "Spanish quiz, A1, topic: food". The interface is written in your language.
-
-### Second skill: conjugation tables
-
-Fill-in verb conjugation tables for **any language and tense**, checked cell by cell (accent-only slips get a gentle warning), with special-character buttons, a rule hint, a "show answer" button, audio and a review filter. **Install:** download [tabelki-odmiany.zip](tabelki-odmiany.zip) and upload it the same way. **Use:** "Make me conjugation tables for Spanish, present tense", with or without your own notes. Demo: [examples/demo-odmiana-francuski.html](examples/demo-odmiana-francuski.html).
